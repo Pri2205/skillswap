@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change your Skimoji | SkillSwap</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='change.css') }}">
+</head>
+<body class="auth-page swap-page">
+
+  <!-- TOP BAR -->
+  <header class="auth-bar">
+    <a href="/" class="auth-brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="SkillSwap logo">
+      <span>SkillSwap</span>
+    </a>
+    <a href="/" class="back-home">&larr; Back to home</a>
+  </header>
+
+  <main class="swap-stage">
+    <div class="swap-head">
+      <h1>Change your Skimoji</h1>
+      <p>Swap through the characters and pick the one that feels like you now.</p>
+    </div>
+
+    <!-- fan of characters (JavaScript builds the cards) -->
+    <div class="fan-row">
+      <button type="button" class="fan-arrow" id="prevBtn" aria-label="Previous character">&#8249;</button>
+      <div class="fan" id="fan" data-base="{{ url_for('static', filename='characters/') }}" data-current="{{ selected or '' }}"></div>
+      <button type="button" class="fan-arrow" id="nextBtn" aria-label="Next character">&#8250;</button>
+    </div>
+
+    <div class="fan-caption" aria-live="polite">
+      <h2 id="capName"></h2>
+      <span class="cap-badge" id="capBadge">Your current Skimoji</span>
+    </div>
+
+    <!-- small thumbnails to jump quickly -->
+    <div class="thumbs" id="thumbs" role="group" aria-label="All characters"></div>
+
+    <form id="swapForm" action="/change-character" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="character" id="charInput" value="{{ selected or '' }}">
+
+      <p class="swap-notice" role="status">{{ notice or "" }}</p>
+
+      <div class="swap-bar">
+        <span id="barLabel">Pick a character</span>
+        <span class="swap-bar-btns">
+          <a href="/" class="btn-ghost">Cancel</a>
+          <button type="submit" class="btn" id="saveBtn" disabled>Save Skimoji</button>
+        </span>
+      </div>
+    </form>
+
+    <noscript><p class="swap-notice">Please turn on JavaScript to change your Skimoji.</p></noscript>
+  </main>
+
+  <script id="charData" type="application/json">{{ characters|tojson }}</script>
+  <script src="{{ url_for('static', filename='change.js') }}"></script>
+</body>
+</html>

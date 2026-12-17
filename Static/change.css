@@ -1,0 +1,236 @@
+/* =====================================================
+   change.css  -  Change your Skimoji (fan of cards)
+   auth.css ke BAAD load hota hai (purple background wahi se aata hai)
+   ===================================================== */
+
+.swap-page .swap-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 5% 40px;
+  text-align: center;
+  color: #fff;
+}
+
+.swap-page .swap-head h1 {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+}
+.swap-page .swap-head p { margin: 8px 0 0; color: rgba(255, 255, 255, 0.85); }
+
+/* ---------- the fan ---------- */
+.swap-page .fan-row {
+  --cw: clamp(150px, 21vw, 210px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.swap-page .fan {
+  position: relative;
+  flex: 1;
+  height: calc(var(--cw) * 1.18 * 1.12 + 120px);
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.swap-page .fan-card {
+  --x: 0px; --px: 0px; --r: 0deg; --s: 1; --hs: 1; --y: 0px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.18);
+  padding: 0;
+  cursor: pointer;
+  background: #F3ECFC;
+  border: 5px solid #fff;
+  border-radius: 25px;
+  box-shadow: 0 14px 34px rgba(20, 10, 60, 0.4);
+  transform: translate(-50%, -50%) translate(calc(var(--x) + var(--px)), var(--y))
+             rotate(var(--r)) scale(calc(var(--s) * var(--hs)));
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+  -webkit-touch-callout: none;
+}
+
+.swap-page .fan-card.is-hidden { opacity: 0; pointer-events: none; }
+.swap-page .fan-card.no-tr { transition: none; }
+.swap-page .fan-card:not(.is-active):not(.is-hidden):hover { --hs: 1.07; --y: -8px; }
+.swap-page .fan-card:focus-visible { outline: 3px solid #FFC83D; outline-offset: 4px; }
+.swap-page .fan-card.is-active { cursor: default; }
+
+.swap-page .fan-card.enter {
+  animation: fanIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: var(--delay, 0.4s);
+}
+@keyframes fanIn {
+  from { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; }
+}
+
+.swap-page .fan-img {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 19px;
+}
+
+.swap-page .fan-img img {
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* dim layer so the bubbles are easy to read */
+.swap-page .fan-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(36, 23, 63, 0.3);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.swap-page .fan-card.is-active .fan-img::after { opacity: 1; }
+
+/* ---------- adjective bubbles (same as the first Skimoji page) ---------- */
+.swap-page .fan-traits { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+.swap-page .fan-trait {
+  position: absolute;
+  padding: 5px 11px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #3F2B73;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(20, 10, 60, 0.3);
+  opacity: 0;
+  transform: scale(0.2);
+  transition: transform 0.12s, opacity 0.12s;
+}
+.swap-page .fan-trait.t1 { top: 9%;     left: 5%;  }
+.swap-page .fan-trait.t2 { top: 42%;    right: 5%; }
+.swap-page .fan-trait.t3 { bottom: 9%;  left: 10%; }
+
+.swap-page .fan-card.is-active .fan-trait {
+  opacity: 1;
+  transform: scale(1);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s, opacity 0.15s 0.25s;
+}
+.swap-page .fan-card.is-active .fan-trait.t2 { transition-delay: 0.33s; }
+.swap-page .fan-card.is-active .fan-trait.t3 { transition-delay: 0.41s; }
+
+/* ---------- arrows ---------- */
+.swap-page .fan-arrow {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  transition: background 0.2s, transform 0.15s;
+}
+.swap-page .fan-arrow:hover { background: rgba(255, 255, 255, 0.28); transform: scale(1.06); }
+.swap-page .fan-arrow:focus-visible { outline: 3px solid #FFC83D; outline-offset: 3px; }
+
+/* ---------- caption ---------- */
+.swap-page .fan-caption { min-height: 64px; margin-top: 6px; }
+.swap-page .fan-caption h2 {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.swap-page .cap-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #24173F;
+  background: #FFC83D;
+  border-radius: 999px;
+}
+.swap-page .cap-badge[hidden] { display: none; }
+
+/* ---------- thumbnails ---------- */
+.swap-page .thumbs {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 8px auto 0;
+  padding: 6px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.swap-page .thumbs::-webkit-scrollbar { display: none; }
+
+.swap-page .thumb {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  padding: 3px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.85);
+  border: 3px solid transparent;
+  border-radius: 50%;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.swap-page .thumb img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.swap-page .thumb:hover { transform: translateY(-3px); }
+.swap-page .thumb.on { border-color: #FFC83D; transform: scale(1.12); }
+.swap-page .thumb:focus-visible { outline: 3px solid #FFC83D; outline-offset: 2px; }
+
+/* ---------- bottom bar ---------- */
+.swap-page .swap-notice { margin: 14px 0 0; min-height: 1.2em; font-weight: 600; }
+
+.swap-page .swap-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 12px 14px 12px 22px;
+  font-weight: 600;
+  text-align: left;
+  color: #3F2B73;
+  background: #E7DBF7;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(20, 10, 60, 0.35);
+}
+.swap-page .swap-bar-btns { display: flex; align-items: center; gap: 8px; }
+.swap-page .swap-bar .btn { padding: 12px 30px; }
+.swap-page .swap-bar .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.swap-page .btn-ghost { padding: 12px 18px; font-weight: 600; color: #583D96; border-radius: 999px; }
+.swap-page .btn-ghost:hover { background: rgba(88, 61, 150, 0.12); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 560px) {
+  .swap-page .fan-row { --cw: 150px; gap: 0; }
+  .swap-page .fan-arrow { width: 38px; height: 38px; font-size: 1.5rem; }
+  .swap-page .swap-bar { border-radius: 22px; flex-wrap: wrap; justify-content: center; text-align: center; }
+  .swap-page .thumbs { justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap-page .fan-card, .swap-page .fan-trait, .swap-page .fan-img::after { transition: none !important; }
+  .swap-page .fan-card.enter { animation: none; }
+}

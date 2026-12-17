@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot password | SkillSwap</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body class="auth-page">
+
+  <header class="auth-bar">
+    <a href="/" class="auth-brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="SkillSwap logo">
+      <span>SkillSwap</span>
+    </a>
+    <a href="/login" class="back-home">&larr; Back to sign in</a>
+  </header>
+
+  <main class="auth-stage">
+    <div class="hello-wrap">
+      <div class="auth-card">
+        {% if sent %}
+          <h2>Check your email</h2>
+          <p class="auth-help">If an account exists for that email, we have sent a link to reset your password. The link works for 30 minutes.</p>
+          <p class="auth-help">Can't see it? Check your spam folder.</p>
+          <p class="auth-switch"><a href="/login" class="auth-link">Back to sign in</a></p>
+        {% else %}
+          <h2>Forgot password?</h2>
+          <p class="auth-help">Enter the email you signed up with and we will send you a link to choose a new password.</p>
+
+          <form class="auth-form" action="/forgot" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" value="{{ form.get('email', '') }}" autocomplete="email" required>
+            </div>
+            <button type="submit" class="btn">Send reset link</button>
+          </form>
+
+          <p class="auth-notice" role="status">{{ notice or "" }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

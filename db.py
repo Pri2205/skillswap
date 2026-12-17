@@ -118,6 +118,15 @@ SCHEMA = [
         created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS password_resets (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id     INTEGER NOT NULL,
+        token_hash  TEXT    NOT NULL UNIQUE,
+        expires_at  TEXT    NOT NULL,
+        created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+    )
+    """,
 ]
 
 

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset password | SkillSwap</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body class="auth-page">
+
+  <header class="auth-bar">
+    <a href="/" class="auth-brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="SkillSwap logo">
+      <span>SkillSwap</span>
+    </a>
+    <a href="/login" class="back-home">&larr; Back to sign in</a>
+  </header>
+
+  <main class="auth-stage">
+    <div class="hello-wrap">
+      <div class="auth-card">
+        {% if not valid %}
+          <h2>Link expired</h2>
+          <p class="auth-help">This reset link is not valid any more. It may have expired or already been used.</p>
+          <p class="auth-switch"><a href="/forgot" class="auth-link">Get a new link</a></p>
+        {% else %}
+          <h2>Choose a new password</h2>
+
+          <form class="auth-form" action="/reset/{{ token }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="field">
+              <label for="password">New password</label>
+              <div class="pw-wrap">
+                <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
+                <button type="button" class="pw-toggle" data-target="password">Show</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="confirm">Confirm new password</label>
+              <div class="pw-wrap">
+                <input type="password" id="confirm" name="confirm" minlength="8" autocomplete="new-password" required>
+                <button type="button" class="pw-toggle" data-target="confirm">Show</button>
+              </div>
+            </div>
+            <button type="submit" class="btn">Save new password</button>
+          </form>
+
+          <p class="auth-notice" role="status">{{ notice or "" }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll(".pw-toggle").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = document.getElementById(b.dataset.target);
+        var show = i.type === "password";
+        i.type = show ? "text" : "password";
+        b.textContent = show ? "Hide" : "Show";
+      });
+    });
+  </script>
+</body>
+</html>

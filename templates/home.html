@@ -49,6 +49,7 @@
               <strong>{{ session.get('user_name') }}</strong>
               <span><span class="coin coin-sm">SP</span> {{ skillpoints if skillpoints is not none else 0 }} SkillPoints</span>
             </li>
+            <li><a href="/change-character">Change Skimoji</a></li>
             <li>
               <form action="/logout" method="post">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

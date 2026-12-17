@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose your Skimoji | SkillSwap</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='characters.css') }}">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="auth-page pick-page">
+
+  <!-- TOP BAR: logo on the left -->
+  <header class="auth-bar">
+    <a href="/" class="auth-brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="SkillSwap logo">
+      <span>SkillSwap</span>
+    </a>
+  </header>
+
+  <main class="pick-stage intro" id="pickStage">
+    <div class="pick-head">
+      <h1>Choose your Skimoji!</h1>
+      <p class="pick-sub">Pick the one that feels like you.</p>
+      <p class="pick-sub">Your personality, your little identity on SkillSwap.</p>
+      <p class="pick-hint">Click a character to select it and see their personality.</p>
+    </div>
+
+    <!-- folder: click karne par saare Skimojis bikhar jate hain -->
+    <div class="folder-wrap" id="folderWrap">
+      <button type="button" class="folder" id="folderBtn" aria-label="Open the folder to choose your Skimoji">
+        <span class="folder-back"></span>
+        <span class="folder-paper paper-1"></span>
+        <span class="folder-paper paper-2"></span>
+        <span class="folder-paper paper-3"></span>
+        <span class="folder-front">
+          <span class="folder-label">Tap to choose</span>
+          <span class="folder-sub">{{ characters|length }} Skimojis</span>
+        </span>
+      </button>
+    </div>
+
+    <form id="pickForm" action="/choose-character" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="char-grid">
+        {% for c in characters %}
+        <label class="char-card">
+          <input type="radio" name="character" value="{{ c.id }}" data-name="{{ c.name }}" {% if c.id == selected %}checked{% endif %}>
+          <span class="char-box">
+            <span class="char-img">
+              <img src="{{ url_for('static', filename='characters/' ~ c.id ~ '.png') }}" alt="{{ c.name }}" draggable="false">
+              <span class="char-traits">
+                {% for t in c.traits %}<span class="trait trait-{{ loop.index }}">{{ t }}</span>{% endfor %}
+              </span>
+            </span>
+            <span class="char-name">{{ c.name }}</span>
+            <span class="char-tick" aria-hidden="true">&#10003;</span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <p class="pick-notice" role="status">{{ notice or "" }}</p>
+
+      <div class="pick-bar">
+        <span id="pickLabel">Pick a character to continue</span>
+        <button type="submit" class="btn" id="pickBtn" disabled>Continue</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="{{ url_for('static', filename='characters.js') }}"></script>
+</body>
+</html>

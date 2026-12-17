@@ -31,14 +31,34 @@
 
       <div class="profile">
         <button id="profileBtn" aria-label="Profile menu">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="4"></circle>
-            <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path>
-          </svg>
+          {% if session.get('user_id') and session.get('character') %}
+            <img class="profile-avatar"
+                 src="{{ url_for('static', filename='characters/' ~ session['character'] ~ '.png') }}"
+                 alt="{{ session.get('user_name') }}">
+          {% else %}
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path>
+            </svg>
+          {% endif %}
         </button>
+
         <ul id="profileMenu" class="dropdown">
-          <li><a href="/login">Login</a></li>
-          <li><a href="/register">Sign up</a></li>
+          {% if session.get('user_id') %}
+            <li class="dropdown-head">
+              <strong>{{ session.get('user_name') }}</strong>
+              <span><span class="coin coin-sm">SP</span> {{ skillpoints if skillpoints is not none else 0 }} SkillPoints</span>
+            </li>
+            <li>
+              <form action="/logout" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="dropdown-logout">Log out</button>
+              </form>
+            </li>
+          {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Sign up</a></li>
+          {% endif %}
         </ul>
       </div>
     </header>
@@ -50,7 +70,9 @@
         <h2><span class="highlight">Learning beyond classrooms.</span></h2>
         <p>Teach what you know, learn what you don't. Grow together using SkillPoints instead of money.</p>
         <a href="#explore" class="btn">Explore skills</a>
+        {% if not session.get('user_id') %}
         <a href="/register" class="btn btn-outline">Join SkillSwap</a>
+        {% endif %}
       </div>
 
       <div class="swap-card">
@@ -76,7 +98,7 @@
         <div class="chips" id="learnChips" role="group" aria-label="Skill you want to learn"></div>
 
         <div class="swap-foot">
-          <p class="balance"><span class="coin">SP</span> Balance: 400 SkillPoints</p>
+          <p class="balance"><span class="coin">SP</span> Balance: {{ skillpoints if skillpoints is not none else 400 }} SkillPoints</p>
           <button id="swapBtn" class="btn">Swap them</button>
         </div>
         <p class="swap-note" id="swapNote" role="status">Pick a skill on each side, then swap.</p>

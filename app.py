@@ -10,6 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 load_dotenv()          # .env file se secrets padhta hai (local par)
 
 import db              # load_dotenv ke BAAD import karna
+from characters import CHARACTERS, CHARACTER_IDS
 
 app = Flask(__name__, static_folder="Static")
 app.secret_key = os.environ.get("SECRET_KEY", "")
@@ -35,6 +36,7 @@ def inject_globals():
     return {
         "csrf_token": session["csrf_token"],
         "current_user": session.get("user_name"),
+        "current_character": session.get("character"),
     }
 
 
@@ -53,6 +55,7 @@ def log_in(user):
     session.clear()
     session["user_id"] = user["id"]
     session["user_name"] = user["name"]
+    session["character"] = user.get("character")
     session["csrf_token"] = secrets.token_hex(16)
 
 
@@ -66,7 +69,15 @@ except db.DBError as exc:
 # ---------- pages ----------
 @app.route("/")
 def home():
-    return render_template("home.html")
+    skillpoints = None
+    if session.get("user_id"):
+        try:
+            row = db.one("SELECT skillpoints FROM users WHERE id = ?", [session["user_id"]])
+            if row:
+                skillpoints = row["skillpoints"] if isinstance(row, dict) else row[0]
+        except Exception:
+            skillpoints = None      # DB down ho to bhi homepage khule
+    return render_template("home.html", skillpoints=skillpoints)
 
 
 @app.route("/faq")
@@ -144,7 +155,7 @@ def register():
             notice="Something went wrong on our side. Please try again in a minute."), 500
 
     log_in({"id": result["last_id"], "name": name})
-    return redirect(url_for("home"))
+    return redirect(url_for("choose_character"))
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -173,7 +184,45 @@ def login():
             notice="Incorrect email / phone or password."), 401
 
     log_in(user)
+    if not user.get("character"):
+        return redirect(url_for("choose_character"))
     return redirect(url_for("home"))
+
+
+@app.route("/choose-character", methods=["GET", "POST"])
+def choose_character():
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        check_csrf()
+        choice = request.form.get("character", "")
+        if choice not in CHARACTER_IDS:
+            return render_template("choose_character.html", characters=CHARACTERS,
+                                   selected=session.get("character"),
+                                   notice="Please pick one of the characters."), 400
+        try:
+            db.execute("UPDATE users SET character = ? WHERE id = ?", [choice, user_id])
+        except db.DBError as exc:
+            print(f"[DB] choose_character failed: {exc}")
+            return render_template("choose_character.html", characters=CHARACTERS,
+                                   selected=session.get("character"),
+                                   notice="Something went wrong on our side. Please try again."), 500
+        session["character"] = choice
+        return redirect(url_for("home"))
+
+    return render_template("choose_character.html", characters=CHARACTERS,
+                           selected=session.get("character"), notice="")
+
+
+# ---- sirf apne laptop par dekhne ke liye (live site par 404 aata hai) ----
+@app.route("/preview/choose-character")
+def preview_choose_character():
+    if not app.debug:
+        abort(404)
+    return render_template("choose_character.html", characters=CHARACTERS,
+                           selected=None, notice="")
 
 
 @app.route("/logout", methods=["POST"])

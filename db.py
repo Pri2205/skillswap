@@ -125,3 +125,7 @@ def init_db():
     """Tables nahi bani to bana deta hai (baar baar chalane se kuch nahi bigadta)."""
     for statement in SCHEMA:
         execute(statement)
+    # purani table mein 'character' column nahi hota -> ek baar jod do
+    columns = [row["name"] for row in execute("PRAGMA table_info(users)")["rows"]]
+    if "character" not in columns:
+        execute("ALTER TABLE users ADD COLUMN character TEXT")

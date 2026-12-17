@@ -1,0 +1,361 @@
+/* =====================================================
+   characters.css  -  Choose your character page
+   ===================================================== */
+
+.pick-page .pick-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 5% 40px;
+}
+
+.pick-page .pick-head { margin: 4px 0 22px; color: #fff; }
+.pick-page .pick-head h1 {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+}
+.pick-page .pick-head p { margin: 6px 0 0; color: rgba(255, 255, 255, 0.85); }
+
+/* ---------- grid: 5 per row ---------- */
+.pick-page .char-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+}
+
+.pick-page .char-card { position: relative; display: block; cursor: pointer; }
+
+.pick-page .char-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pick-page .char-box {
+  position: relative;
+  display: block;
+  padding: 10px 10px 14px;
+  text-align: center;
+  background: #fff;
+  border: 3px solid transparent;
+  border-radius: 22px;
+  box-shadow: 0 10px 26px rgba(20, 10, 60, 0.22);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.pick-page .char-card:hover .char-box {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(20, 10, 60, 0.3);
+}
+
+/* selected */
+.pick-page .char-card input:checked + .char-box {
+  border-color: #583D96;
+  box-shadow: 0 0 0 4px #D8BEF5, 0 16px 32px rgba(20, 10, 60, 0.3);
+}
+
+.pick-page .char-card input:focus-visible + .char-box {
+  outline: 3px solid #FFC83D;
+  outline-offset: 3px;
+}
+
+.pick-page .char-tick {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  background: #583D96;
+  border-radius: 50%;
+  transform: scale(0);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pick-page .char-card input:checked + .char-box .char-tick { transform: scale(1); }
+
+/* ---------- image area ---------- */
+.pick-page .char-img {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #F3ECFC;
+  border-radius: 16px;
+}
+
+.pick-page .char-img img {
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 0.25s;
+}
+
+/* dim layer while holding */
+.pick-page .char-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(36, 23, 63, 0.34);   
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.pick-page .char-name {
+  display: block;
+  margin-top: 10px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #24173F;
+}
+
+/* ---------- adjective bubbles (inside the image) ---------- */
+.pick-page .char-traits { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+.pick-page .trait {
+  position: absolute;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #3F2B73;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(20, 10, 60, 0.3);
+  opacity: 0;
+  transform: scale(0.2);
+  transition: transform 0.12s, opacity 0.12s;
+}
+
+.pick-page .trait-1 { top: 10%;    left: 6%;  }
+.pick-page .trait-2 { top: 42%;    right: 6%; }
+.pick-page .trait-3 { bottom: 10%; left: 12%; }
+
+
+/* show: card select hote hi (ya keyboard focus par) */
+.pick-page .char-card input:checked + .char-box .char-img::after,
+.pick-page .char-card input:focus-visible + .char-box .char-img::after { opacity: 1; }
+
+.pick-page .char-card input:checked + .char-box .trait,
+.pick-page .char-card input:focus-visible + .char-box .trait {
+  opacity: 1;
+  transform: scale(1);
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s;
+}
+.pick-page .char-card input:checked + .char-box .trait-2,
+.pick-page .char-card input:focus-visible + .char-box .trait-2 { transition-delay: 0.06s; }
+.pick-page .char-card input:checked + .char-box .trait-3,
+.pick-page .char-card input:focus-visible + .char-box .trait-3 { transition-delay: 0.12s; }
+
+.pick-page .char-card input:checked + .char-box .char-img img { transform: scale(1.05); }
+
+/* ---------- bottom bar ---------- */
+.pick-page .pick-notice {
+  margin: 16px 0 0;
+  min-height: 1.2em;
+  font-weight: 600;
+  color: #fff;
+}
+
+.pick-page .pick-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 12px 14px 12px 22px;
+  font-weight: 600;
+  color: #3F2B73;
+  background: #E7DBF7;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(20, 10, 60, 0.35);
+}
+
+.pick-page .pick-bar .btn { padding: 12px 34px; }
+.pick-page .pick-bar .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1000px) { .pick-page .char-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 720px)  { .pick-page .char-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+@media (max-width: 480px)  {
+  .pick-page .pick-bar { border-radius: 22px; flex-wrap: wrap; justify-content: center; text-align: center; }
+  .pick-page .trait { font-size: 0.78rem; padding: 5px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick-page .char-box, .pick-page .trait, .pick-page .char-tick, .pick-page .char-img img { transition: none; }
+}
+/* =====================================================
+   Skimoji folder intro  (characters.css ke sabse neeche)
+   ===================================================== */
+.pick-page .pick-stage { position: relative; }
+.pick-page .pick-head .pick-sub  { margin-top: 6px; font-size: 1.05rem; font-weight: 600; color: #fff; }
+.pick-page .pick-head .pick-hint { margin-top: 10px; font-size: 0.92rem; color: rgba(255, 255, 255, 0.75); }
+
+.pick-page .pick-bar { transition: opacity 0.5s ease 0.9s; }
+
+/* JS band ho to folder dikhta nahi, grid seedha dikhta hai */
+.pick-page .folder-wrap { display: none; }
+
+.js .pick-page .folder-wrap {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 210px;
+  z-index: 6;
+  transform: translateX(-50%);
+  transition: opacity 0.5s ease 0.9s, visibility 0s linear 1.4s;
+}
+.js .pick-page .pick-stage.opened .folder-wrap { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* folder band hai: grid chhupa hua, bar chhupi hui */
+.js .pick-page .pick-stage.intro { min-height: 76vh; }
+.js .pick-page .pick-stage.intro .char-grid { visibility: hidden; max-height: 0; overflow: hidden; }
+.js .pick-page .pick-stage.intro .pick-bar,
+.js .pick-page .pick-stage.intro .pick-notice { opacity: 0; pointer-events: none; }
+
+/* ---------- folder drawing ---------- */
+.pick-page .folder {
+  position: relative;
+  display: block;
+  width: 240px;
+  height: 180px;
+  padding: 0;
+  font: inherit;
+  color: #fff;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: folderBob 4s ease-in-out infinite;
+}
+.pick-page .folder:focus-visible { outline: 3px solid #FFC83D; outline-offset: 10px; border-radius: 18px; }
+.pick-page .pick-stage.opened .folder { animation: none; }
+
+.pick-page .folder-back {
+  position: absolute;
+  inset: 18px 0 0 0;
+  background: #3F2B73;
+  border-radius: 16px;
+  box-shadow: 0 24px 50px rgba(20, 10, 60, 0.45);
+}
+.pick-page .folder-back::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -16px;
+  width: 96px;
+  height: 26px;
+  background: #3F2B73;
+  border-radius: 12px 12px 0 0;
+}
+
+.pick-page .folder-paper {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 34px;
+  height: 118px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pick-page .paper-1 { background: #E7DBF7; transform: rotate(-5deg); }
+.pick-page .paper-2 { background: #D8BEF5; transform: rotate(3deg); }
+.pick-page .paper-3 { background: #fff;    transform: rotate(-1deg); }
+
+.pick-page .folder-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 128px;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  text-align: center;
+  background: linear-gradient(180deg, #6A4DB0, #583D96);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transform-origin: bottom center;
+  transform: perspective(700px) rotateX(0deg);
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.pick-page .folder-label {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.pick-page .folder-sub { font-size: 0.85rem; color: #E7DBF7; }
+
+/* hover: thoda khulta hai */
+.pick-page .folder:hover .folder-front { transform: perspective(700px) rotateX(-16deg); }
+.pick-page .folder:hover .paper-1 { transform: translateY(-14px) rotate(-6deg); }
+.pick-page .folder:hover .paper-2 { transform: translateY(-20px) rotate(4deg); }
+.pick-page .folder:hover .paper-3 { transform: translateY(-10px) rotate(-1deg); }
+
+/* click: poora khulta hai */
+.pick-page .pick-stage.opened .folder-front { transform: perspective(700px) rotateX(-34deg); }
+.pick-page .pick-stage.opened .paper-1 { transform: translateY(-34px) rotate(-8deg); }
+.pick-page .pick-stage.opened .paper-2 { transform: translateY(-44px) rotate(6deg); }
+.pick-page .pick-stage.opened .paper-3 { transform: translateY(-28px) rotate(-2deg); }
+
+@keyframes folderBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick-page .folder { animation: none; }
+  .pick-page .folder-paper, .pick-page .folder-front { transition: none; }
+}
+/* =====================================================
+   Page khulte hi heading ki entry animation
+   ===================================================== */
+.pick-page .pick-head h1,
+.pick-page .pick-head p {
+  animation: headIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.pick-page .pick-head h1               { animation-delay: 0.10s; }
+.pick-page .pick-head p:nth-of-type(1) { animation-delay: 0.30s; }
+.pick-page .pick-head p:nth-of-type(2) { animation-delay: 0.50s; }
+.pick-page .pick-head p:nth-of-type(3) { animation-delay: 0.70s; }
+
+/* folder bhi thoda baad mein pop hokar aata hai */
+.js .pick-page .folder-wrap { animation: folderIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s backwards; }
+
+@keyframes headIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes folderIn {
+  from { opacity: 0; scale: 0.8; }
+  to   { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick-page .pick-head h1,
+  .pick-page .pick-head p,
+  .js .pick-page .folder-wrap { animation: none; }
+}

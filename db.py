@@ -199,6 +199,7 @@ def init_db():
     mcols = [row["name"] for row in execute("PRAGMA table_info(materials)")["rows"]]
     if "kind" not in mcols:
         execute("ALTER TABLE materials ADD COLUMN kind TEXT NOT NULL DEFAULT 'lecture'")
+    remove_skills()
     seed_skills()
 
 
@@ -222,7 +223,21 @@ SEED_SKILLS = [
 ]
 
 
+# Jo skills poori tarah hatani hain unka naam yahan likho (seedhe database se bhi hat jayengi)
+REMOVED_SKILLS = ["Data Structures"]
+
+
+def remove_skills():
+    for name in REMOVED_SKILLS:
+        ids = "(SELECT id FROM skills WHERE name = ? COLLATE NOCASE)"
+        execute(f"DELETE FROM user_skills WHERE skill_id IN {ids}", [name])
+        execute(f"DELETE FROM materials WHERE skill_id IN {ids}", [name])
+        execute("DELETE FROM skills WHERE name = ? COLLATE NOCASE", [name])
+
+
 def seed_skills():
     for name, category, popularity in SEED_SKILLS:
+        if name in REMOVED_SKILLS:
+            continue
         execute("INSERT OR IGNORE INTO skills (name, category, popularity) VALUES (?, ?, ?)",
                 [name, category, popularity])

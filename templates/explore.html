@@ -1,0 +1,59 @@
+{% extends "dash_base.html" %}
+{% from "_macros.html" import skill_card %}
+{% block title %}Explore Skills | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="dashboard-main">
+
+  <section class="dashboard-heading">
+    <p class="dashboard-kicker">FIND YOUR NEXT SKILL</p>
+    <h1>Explore Skills</h1>
+    <p class="dashboard-subtitle">Search a skill, see what is popular, and add it to what you want to learn or teach.</p>
+  </section>
+
+  <form class="skill-search" action="/explore" method="get" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search a skill, e.g. Python, Guitar, Statistics" maxlength="40" aria-label="Search skills">
+    <button type="submit">Search</button>
+  </form>
+
+  {% if q %}
+  <section class="dashboard-section">
+    <div class="section-head"><h2>Results for &ldquo;{{ q }}&rdquo;</h2></div>
+    {% if results %}
+    <div class="skill-grid">{% for s in results %}{{ skill_card(s, my) }}{% endfor %}</div>
+    {% else %}
+    <div class="page-panel soon-panel">
+      <h3>No skill found</h3>
+      <p>You can add it yourself from My Learning or My Teaching.</p>
+      <a href="/learning" class="dashboard-cta">Add a new skill <span>&rarr;</span></a>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="dashboard-section">
+    <div class="section-head">
+      <p class="section-eyebrow">WHAT EVERYONE IS LEARNING</p>
+      <h2>Trending Skills</h2>
+    </div>
+    <div class="skill-grid">{% for s in trending %}{{ skill_card(s, my, s.n) }}{% endfor %}</div>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-head">
+      <p class="section-eyebrow">{% if pref %}BASED ON WHAT YOU EXPLORE{% else %}PICKED FOR YOU TODAY{% endif %}</p>
+      <h2>Recommended Skills</h2>
+      <p class="section-note">
+        {% if pref == 'academic' %}You are leaning towards academic skills, so we show more of those. The list changes every day.
+        {% elif pref == 'non-academic' %}You are leaning towards creative and life skills, so we show more of those. The list changes every day.
+        {% else %}A mix of academic and non-academic skills. Add a few to your learning list and this will adapt to you. It changes every day.{% endif %}
+      </p>
+    </div>
+    <div class="skill-grid">{% for s in recommended %}{{ skill_card(s, my) }}{% endfor %}</div>
+  </section>
+
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='skills.js') }}"></script>{% endblock %}

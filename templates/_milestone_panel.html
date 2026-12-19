@@ -1,0 +1,68 @@
+<section class="dashboard-section milestone-panel">
+
+  <div class="milestone-heading">
+    <div>
+      <p class="section-eyebrow">KEEP MOVING FORWARD</p>
+      <h2>Monthly Milestones</h2>
+      <p class="milestone-subtitle">Your progress this month</p>
+    </div>
+
+    <div class="milestone-total">
+      <span class="milestone-total-icon">&#9719;</span>
+      <div>
+        <strong data-live="time">{{ ms.time_text }}</strong>
+        <small>Learning time</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="milestone-status">
+    <span class="milestone-current">Current milestone: <b data-live="current">{{ ms.current_name }}</b></span>
+    <span class="milestone-next" data-live="next">{{ ms.next_text }}</span>
+  </div>
+
+  <div class="milestone-track">
+
+    <div class="milestone-rewards">
+      {% for t in ms.tiers %}
+      <div class="milestone-reward reward-{{ t.id }}{% if t.reached %} reached{% endif %}"
+           data-tier="{{ t.id }}" style="--position: {{ t.pos }}%;">
+        <span class="milestone-trophy">&#127942;</span>
+        <strong>{{ "{:,}".format(t.points) }} SP</strong>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="milestone-rail">
+      <div class="milestone-rail-base"></div>
+      <div class="milestone-rail-fill" id="milestoneFill" style="width: {{ ms.fill }}%;"></div>
+
+      <div class="milestone-start-avatar" id="milestoneAvatar" style="left: {{ ms.fill }}%;">
+        {% if session.get('character') %}
+          <img src="{{ url_for('static', filename='characters/' ~ session['character'] ~ '.png') }}" alt="Your Skimoji">
+        {% else %}
+          <span>&#9786;</span>
+        {% endif %}
+      </div>
+
+      {% for t in ms.tiers %}
+      <span class="milestone-dot{% if t.reached %} reached{% endif %}"
+            data-tier="{{ t.id }}" style="--position: {{ t.pos }}%;"></span>
+      {% endfor %}
+    </div>
+
+    <div class="milestone-labels">
+      {% for t in ms.tiers %}
+      <div class="milestone-label{% if t.reached %} reached{% endif %}"
+           data-tier="{{ t.id }}" style="--position: {{ t.pos }}%;">
+        <strong>{{ t.hours }} Hours</strong>
+        <span>{{ t.name }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+
+  <p class="milestone-note">Your monthly progress resets on {{ reset_text }}.</p>
+
+</section>

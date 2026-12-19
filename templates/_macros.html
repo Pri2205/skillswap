@@ -1,0 +1,13 @@
+{% macro skill_card(s, my, count=None) %}
+<article class="skill-card">
+  <span class="skill-badge {{ 'acad' if s.category == 'academic' else 'non' }}">{{ 'Academic' if s.category == 'academic' else 'Non-academic' }}</span>
+  <h3>{{ s.name }}</h3>
+  <p class="skill-meta">{% if count %}{{ count }} {{ 'person' if count == 1 else 'people' }} on this{% else %}&nbsp;{% endif %}</p>
+  <div class="skill-actions">
+    <button type="button" class="skill-btn" data-id="{{ s.id }}" data-kind="learn"
+            aria-pressed="{{ 'true' if ('learn:' ~ s.id) in my else 'false' }}">{{ '✓ Learning' if ('learn:' ~ s.id) in my else '+ Learn' }}</button>
+    <button type="button" class="skill-btn teach" data-id="{{ s.id }}" data-kind="teach"
+            aria-pressed="{{ 'true' if ('teach:' ~ s.id) in my else 'false' }}">{{ '✓ Teaching' if ('teach:' ~ s.id) in my else '+ Teach' }}</button>
+  </div>
+</article>
+{% endmacro %}

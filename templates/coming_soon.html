@@ -1,0 +1,21 @@
+{% extends "dash_base.html" %}
+{% block title %}{{ title }} | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="dashboard-main">
+
+  <section class="dashboard-heading">
+    <p class="dashboard-kicker">COMING SOON</p>
+    <h1>{{ title }}</h1>
+    <p class="dashboard-subtitle">{{ text }}</p>
+  </section>
+
+  <section class="dashboard-section page-panel soon-panel">
+    <span class="sessions-empty-icon">&#10023;</span>
+    <h3>We are building this page</h3>
+    <p>It will be ready in an upcoming update.</p>
+    <a href="/home" class="dashboard-cta">Back to home <span>&rarr;</span></a>
+  </section>
+
+</main>
+{% endblock %}

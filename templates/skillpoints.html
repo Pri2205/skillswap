@@ -1,0 +1,42 @@
+{% extends "dash_base.html" %}
+{% block title %}SkillPoints | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="dashboard-main">
+
+  <section class="dashboard-heading">
+    <p class="dashboard-kicker">YOUR WALLET</p>
+    <h1>SkillPoints</h1>
+    <p class="dashboard-subtitle">Earn points by teaching and learning, and spend them to join sessions.</p>
+  </section>
+
+  <section class="dashboard-section page-panel balance-panel">
+    <span class="coin-lg">SP</span>
+    <div>
+      <strong class="balance-number" data-sp>{{ skillpoints if skillpoints is not none else 0 }}</strong>
+      <span class="balance-label">SkillPoints available</span>
+    </div>
+  </section>
+
+  <section class="dashboard-section page-panel">
+    <h2>History</h2>
+    {% if entries %}
+    <table class="plain-table">
+      <thead><tr><th>Date</th><th>Reason</th><th class="num">Points</th></tr></thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td>{{ e.when }}</td>
+          <td>{{ e.reason }}</td>
+          <td class="num {{ 'plus' if e.amount > 0 else 'minus' }}">{{ '+' if e.amount > 0 }}{{ e.amount }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-note">Nothing here yet. Your SkillPoints activity will be listed here.</p>
+    {% endif %}
+  </section>
+
+</main>
+{% endblock %}

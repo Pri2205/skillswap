@@ -1,0 +1,45 @@
+{% extends "dash_base.html" %}
+{% block title %}My Learning | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="dashboard-main">
+  <section class="dashboard-heading">
+    <p class="dashboard-kicker">YOUR GOALS</p>
+    <h1>My Learning</h1>
+    <p class="dashboard-subtitle">The skills you want to learn. We use them to recommend skills and teachers.</p>
+  </section>
+
+  <section class="dashboard-section page-panel">
+    <h2>Skills I want to learn <span class="count-pill">{{ mine|length }}</span></h2>
+    {% if mine %}
+    <ul class="chip-list">
+      {% for s in mine %}
+      <li class="chip {{ 'acad' if s.category == 'academic' else 'non' }}">
+        <span>{{ s.name }}</span>
+        <button type="button" class="chip-remove" data-id="{{ s.id }}" data-kind="learn" aria-label="Remove {{ s.name }}">&times;</button>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-note">You have not added any skill yet. <a class="text-link" href="/explore">Explore skills</a></p>
+    {% endif %}
+  </section>
+
+  <section class="dashboard-section page-panel">
+    <h2>Add a skill</h2>
+    <form class="add-skill" id="addSkillForm" data-kind="learn">
+      <input type="text" id="skillName" list="skillNames" maxlength="40" placeholder="What do you want to learn?" aria-label="Skill name" required>
+      <datalist id="skillNames">{% for n in names %}<option value="{{ n }}">{% endfor %}</datalist>
+      <select id="skillCategory" aria-label="Category">
+        <option value="academic">Academic</option>
+        <option value="non-academic">Non-academic</option>
+      </select>
+      <button type="submit" class="dashboard-cta">Add</button>
+    </form>
+    <p class="section-note">Pick from the list, or type a new skill and choose its category. The category is used only if the skill is new.</p>
+  </section>
+
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='skills.js') }}"></script>{% endblock %}

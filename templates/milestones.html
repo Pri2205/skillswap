@@ -1,0 +1,42 @@
+{% extends "dash_base.html" %}
+{% block title %}Milestones | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="dashboard-main">
+
+  <section class="dashboard-heading">
+    <p class="dashboard-kicker">YOUR PROGRESS</p>
+    <h1>Milestones</h1>
+    <p class="dashboard-subtitle">Spend time learning on SkillSwap and earn SkillPoints every month.</p>
+  </section>
+
+  {% include "_milestone_panel.html" %}
+
+  <section class="dashboard-section page-panel">
+    <h2>Rewards</h2>
+    <table class="plain-table">
+      <thead><tr><th>Level</th><th>Time this month</th><th>Reward</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for t in ms.tiers %}
+        <tr>
+          <td><strong>{{ t.name }}</strong></td>
+          <td>{{ t.hours }} hours</td>
+          <td>{{ "{:,}".format(t.points) }} SkillPoints</td>
+          <td>{% if t.reached %}<span class="status-done">Earned</span>{% elif ms.next and ms.next.id == t.id %}<span class="status-next">In progress</span>{% else %}<span class="status-lock">Locked</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="dashboard-section page-panel">
+    <h2>How it works</h2>
+    <ul class="plain-list">
+      <li>Time counts while SkillSwap is open and visible in your browser. A tab in the background does not count.</li>
+      <li>Each level pays its reward once a month, so reaching Diamond earns all four rewards (2,900 SkillPoints).</li>
+      <li>Your progress starts again from zero on the 1st of every month (India time).</li>
+    </ul>
+  </section>
+
+</main>
+{% endblock %}

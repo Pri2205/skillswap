@@ -127,6 +127,64 @@ SCHEMA = [
         created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS activity_log (
+        user_id  INTEGER NOT NULL,
+        day      TEXT    NOT NULL,
+        seconds  INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (user_id, day)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS milestone_claims (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id    INTEGER NOT NULL,
+        month      TEXT    NOT NULL,
+        tier       TEXT    NOT NULL,
+        points     INTEGER NOT NULL,
+        claimed_at TEXT    NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (user_id, month, tier)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS skills (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        name       TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+        category   TEXT    NOT NULL DEFAULT 'non-academic',
+        popularity INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT    NOT NULL DEFAULT (datetime('now'))
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS user_skills (
+        user_id    INTEGER NOT NULL,
+        skill_id   INTEGER NOT NULL,
+        kind       TEXT    NOT NULL,
+        created_at TEXT    NOT NULL DEFAULT (datetime('now')),
+        PRIMARY KEY (user_id, skill_id, kind)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS materials (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id     INTEGER NOT NULL,
+        skill_id    INTEGER NOT NULL,
+        kind        TEXT    NOT NULL DEFAULT 'lecture',
+        title       TEXT    NOT NULL,
+        url         TEXT    NOT NULL,
+        description TEXT    NOT NULL DEFAULT '',
+        created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS points_ledger (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id    INTEGER NOT NULL,
+        amount     INTEGER NOT NULL,
+        reason     TEXT    NOT NULL,
+        created_at TEXT    NOT NULL DEFAULT (datetime('now'))
+    )
+    """,
 ]
 
 
@@ -138,3 +196,33 @@ def init_db():
     columns = [row["name"] for row in execute("PRAGMA table_info(users)")["rows"]]
     if "character" not in columns:
         execute("ALTER TABLE users ADD COLUMN character TEXT")
+    mcols = [row["name"] for row in execute("PRAGMA table_info(materials)")["rows"]]
+    if "kind" not in mcols:
+        execute("ALTER TABLE materials ADD COLUMN kind TEXT NOT NULL DEFAULT 'lecture'")
+    seed_skills()
+
+
+# Shuru ke skills (popularity = trending mein kaun upar dikhe, jab tak users nahi aate)
+SEED_SKILLS = [
+    ("Python Programming", "academic", 95), ("Data Structures", "academic", 90),
+    ("SQL & Databases", "academic", 85), ("Web Development", "academic", 88),
+    ("Machine Learning", "academic", 80), ("Java Programming", "academic", 70),
+    ("C++ Programming", "academic", 68), ("Operating Systems", "academic", 55),
+    ("Computer Networks", "academic", 50), ("Mathematics", "academic", 75),
+    ("Statistics", "academic", 65), ("Physics", "academic", 60),
+    ("Chemistry", "academic", 45), ("Economics", "academic", 52),
+    ("Accountancy", "academic", 48), ("English Grammar", "academic", 58),
+    ("Guitar", "non-academic", 92), ("Singing", "non-academic", 84),
+    ("Drawing & Sketching", "non-academic", 78), ("Photography", "non-academic", 76),
+    ("Video Editing", "non-academic", 86), ("Graphic Design", "non-academic", 72),
+    ("Public Speaking", "non-academic", 66), ("Spoken English", "non-academic", 82),
+    ("Cooking", "non-academic", 62), ("Digital Marketing", "non-academic", 64),
+    ("Content Writing", "non-academic", 54), ("Yoga", "non-academic", 49),
+    ("Chess", "non-academic", 56), ("Dance", "non-academic", 60),
+]
+
+
+def seed_skills():
+    for name, category, popularity in SEED_SKILLS:
+        execute("INSERT OR IGNORE INTO skills (name, category, popularity) VALUES (?, ?, ?)",
+                [name, category, popularity])

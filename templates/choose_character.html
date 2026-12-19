@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Choose your Skimoji | SkillSwap</title>
+  <title>Choose your character | SkillSwap</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='characters.css') }}">
-  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body class="auth-page pick-page">
 
@@ -24,25 +23,11 @@
     </a>
   </header>
 
-  <main class="pick-stage intro" id="pickStage">
+  <main class="pick-stage" id="pickStage">
     <div class="pick-head">
       <h1>Choose your Skimoji!</h1>
       <p class="pick-sub">Pick the one that feels like you.</p>
       <p class="pick-hint">Click a character to select it and see their personality.</p>
-    </div>
-
-    <!-- folder: click karne par saare Skimojis bikhar jate hain -->
-    <div class="folder-wrap" id="folderWrap">
-      <button type="button" class="folder" id="folderBtn" aria-label="Open the folder to choose your Skimoji">
-        <span class="folder-back"></span>
-        <span class="folder-paper paper-1"></span>
-        <span class="folder-paper paper-2"></span>
-        <span class="folder-paper paper-3"></span>
-        <span class="folder-front">
-          <span class="folder-label">Tap to choose</span>
-          <span class="folder-sub">{{ characters|length }} Skimojis</span>
-        </span>
-      </button>
     </div>
 
     <form id="pickForm" action="/choose-character" method="post">

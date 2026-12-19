@@ -1,0 +1,35 @@
+{% extends "dash_base.html" %}
+{% block title %}Your profile | SkillSwap{% endblock %}
+
+{% block content %}
+<main class="dashboard-main">
+
+  <section class="dashboard-heading">
+    <p class="dashboard-kicker">YOUR ACCOUNT</p>
+    <h1>Your profile</h1>
+    <p class="dashboard-subtitle">Your details on SkillSwap.</p>
+  </section>
+
+  <section class="dashboard-section page-panel profile-panel">
+    <div class="profile-big">
+      {% if session.get('character') %}
+      <img src="{{ url_for('static', filename='characters/' ~ session['character'] ~ '.png') }}" alt="Your Skimoji">
+      {% endif %}
+    </div>
+    <div class="profile-rows">
+      <div><span>Name</span><strong>{{ info.name }}</strong></div>
+      <div><span>Email</span><strong>{{ info.email }}</strong></div>
+      <div><span>Phone</span><strong>{{ info.phone }}</strong></div>
+      <div><span>Referral code</span><strong class="mono">{{ info.referral_code }}</strong></div>
+      <div><span>Member since</span><strong>{{ info.joined }}</strong></div>
+    </div>
+    <a href="/change-character" class="dashboard-cta">Change Skimoji <span>&rarr;</span></a>
+  </section>
+
+  <section class="dashboard-section page-panel">
+    <h2>More settings</h2>
+    <p class="empty-note">Editing your name and password from here is coming soon.</p>
+  </section>
+
+</main>
+{% endblock %}

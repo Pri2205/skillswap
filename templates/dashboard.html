@@ -1,0 +1,675 @@
+{% extends "dash_base.html" %}
+{% block title %}SkillSwap | Dashboard{% endblock %}
+
+{% block content %}
+<main class="dashboard-main">
+
+  <!-- WELCOME -->
+  <section class="dashboard-heading">
+    <div>
+      <p class="dashboard-kicker">YOUR LEARNING SPACE</p>
+
+      <h1>Welcome back, {{ session.get('user_name', 'Learner') }}!</h1>
+
+      <p class="dashboard-subtitle">
+        Keep learning, sharing your skills, and making progress.
+      </p>
+    </div>
+  </section>
+
+
+  <!-- =========================================
+       STUDY ZONE
+  ========================================= -->
+
+  <section class="dashboard-section study-zone">
+
+    <div class="dashboard-section-title">
+      <div>
+        <p class="section-eyebrow">YOUR ACTIVITY</p>
+        <h2>Study Zone</h2>
+      </div>
+    </div>
+
+    <div class="activity-shortcuts">
+
+      <a href="/history" class="activity-card">
+        <span class="activity-icon history-icon">◷</span>
+
+        <span class="activity-card-copy">
+          <strong>History</strong>
+          <small>0 activities</small>
+        </span>
+
+        <span class="activity-arrow">↗</span>
+      </a>
+
+
+      <a href="/downloads" class="activity-card">
+        <span class="activity-icon downloads-icon">⇩</span>
+
+        <span class="activity-card-copy">
+          <strong>Downloads</strong>
+          <small>0 files</small>
+        </span>
+
+        <span class="activity-arrow">↗</span>
+      </a>
+
+
+      <div class="activity-card">
+        <span class="activity-icon time-icon">◴</span>
+
+        <span class="activity-card-copy">
+          <strong>Time Watched</strong>
+          <small>0h 0m</small>
+        </span>
+      </div>
+
+
+      <a href="/tests" class="activity-card">
+        <span class="activity-icon tests-icon">✎</span>
+
+        <span class="activity-card-copy">
+          <strong>My Tests</strong>
+          <small>0 tests</small>
+        </span>
+
+        <span class="activity-arrow">↗</span>
+      </a>
+
+
+      <a href="/requests" class="activity-card">
+        <span class="activity-icon requests-icon">✉</span>
+
+        <span class="activity-card-copy">
+          <strong>Requests</strong>
+          <small>0 requests</small>
+        </span>
+
+        <span class="activity-arrow">↗</span>
+      </a>
+
+
+      <div class="activity-card coming-card">
+        <span class="activity-icon coming-icon">✧</span>
+
+        <span class="activity-card-copy">
+          <strong>Coming Soon</strong>
+          <small>Something exciting</small>
+        </span>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =========================================
+       RESUME LECTURES
+  ========================================= -->
+
+  <section class="dashboard-section resume-section">
+
+    <div class="dashboard-section-title">
+      <div>
+        <p class="section-eyebrow">PICK UP WHERE YOU LEFT OFF</p>
+        <h2>Resume Lectures</h2>
+      </div>
+
+      <a href="/learning" class="view-all-link">
+        View all <span>→</span>
+      </a>
+    </div>
+
+    <div class="resume-panel">
+
+      <div class="resume-illustration">
+        <span class="resume-book">▤</span>
+        <span class="resume-sparkle sparkle-one">✦</span>
+        <span class="resume-sparkle sparkle-two">✧</span>
+      </div>
+
+      <div class="resume-content">
+        <h3>Your learning journey starts here!</h3>
+
+        <p>
+          Your ongoing lectures will appear here.
+          Explore skills and start learning something new.
+        </p>
+
+        <a href="/explore" class="dashboard-cta">
+          Explore Skills <span>→</span>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =========================================
+       MONTHLY MILESTONES
+  ========================================= -->
+
+  {% include "_milestone_panel.html" %}
+
+
+  <!-- =========================================
+       CALENDAR + UPCOMING SESSIONS
+  ========================================= -->
+
+  <section class="dashboard-lower-grid">
+
+    <!-- CALENDAR -->
+
+    <div class="calendar-panel">
+
+      <div class="calendar-heading">
+
+        <div>
+          <p class="section-eyebrow">PLAN YOUR LEARNING</p>
+          <h2>Calendar</h2>
+        </div>
+
+        <div class="calendar-month-controls">
+          <button type="button" id="prevMonth"
+                  aria-label="Previous month">‹</button>
+
+          <strong id="calendarMonth"></strong>
+
+          <button type="button" id="nextMonth"
+                  aria-label="Next month">›</button>
+        </div>
+
+      </div>
+
+
+      <div class="calendar-weekdays">
+        <span>Sun</span>
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+      </div>
+
+      <div class="calendar-days" id="calendarDays"></div>
+
+
+      <div class="calendar-legend">
+        <span><i class="legend-today"></i> Today</span>
+        <span><i class="legend-session"></i> Session scheduled</span>
+      </div>
+
+
+      <div class="calendar-selected-date">
+        <strong id="selectedDateLabel">Select a date</strong>
+        <span id="selectedDateHint">
+          Choose a date to schedule a session.
+        </span>
+      </div>
+
+
+      <form class="class-schedule-form" id="sessionForm">
+
+        <input type="text"
+               id="sessionTitle"
+               placeholder="Session title"
+               maxlength="60"
+               required>
+
+        <input type="time"
+               id="sessionTime"
+               required>
+
+        <button type="submit" class="schedule-save-btn">
+          Add session
+        </button>
+
+      </form>
+
+    </div>
+
+
+    <!-- UPCOMING SESSIONS -->
+
+    <div class="sessions-panel">
+
+      <div class="sessions-heading">
+
+        <div>
+          <p class="section-eyebrow">WHAT'S NEXT?</p>
+          <h2>Upcoming Sessions</h2>
+        </div>
+
+        <span class="sessions-count" id="sessionsCount">0</span>
+
+      </div>
+
+
+      <div class="upcoming-sessions-list" id="upcomingSessions">
+
+        <div class="sessions-empty">
+          <span class="sessions-empty-icon">✧</span>
+          <h3>No upcoming sessions yet</h3>
+          <p>Your scheduled learning sessions will appear here.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  /* =========================================
+     CALENDAR ELEMENTS
+  ========================================= */
+
+  const calendarDays = document.getElementById("calendarDays");
+  const calendarMonth = document.getElementById("calendarMonth");
+
+  const selectedDateLabel =
+    document.getElementById("selectedDateLabel");
+
+  const selectedDateHint =
+    document.getElementById("selectedDateHint");
+
+  const sessionForm = document.getElementById("sessionForm");
+  const sessionTitle = document.getElementById("sessionTitle");
+  const sessionTime = document.getElementById("sessionTime");
+
+  const upcomingSessions =
+    document.getElementById("upcomingSessions");
+
+  const sessionsCount =
+    document.getElementById("sessionsCount");
+
+
+  let displayedMonth = new Date();
+  let selectedDate = new Date();
+
+  const STORAGE_KEY = "skillswap_dashboard_sessions";
+
+
+  /* =========================================
+     SESSION STORAGE
+  ========================================= */
+
+  function getSessions() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+
+  function saveSessions(sessions) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+    } catch (e) { /* private mode: sessions just will not be remembered */ }
+  }
+
+
+  /* =========================================
+     DATE HELPERS
+  ========================================= */
+
+  function dateKey(date) {
+    const year = date.getFullYear();
+
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
+
+  function formatDate(dateString) {
+    const date = new Date(dateString + "T00:00:00");
+
+    return date.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+
+  /* =========================================
+     RENDER CALENDAR
+  ========================================= */
+
+  function renderCalendar() {
+
+    const year = displayedMonth.getFullYear();
+    const month = displayedMonth.getMonth();
+
+    calendarMonth.textContent =
+      displayedMonth.toLocaleDateString("en-IN", {
+        month: "long",
+        year: "numeric"
+      });
+
+    calendarDays.innerHTML = "";
+
+
+    const firstDay = new Date(year, month, 1).getDay();
+
+    const daysInMonth =
+      new Date(year, month + 1, 0).getDate();
+
+    const daysInPreviousMonth =
+      new Date(year, month, 0).getDate();
+
+
+    const sessions = getSessions();
+
+    const todayKey = dateKey(new Date());
+    const selectedKey = dateKey(selectedDate);
+
+
+    for (let i = 0; i < 42; i++) {
+
+      let dayNumber;
+      let cellDate;
+      let outsideMonth = false;
+
+
+      if (i < firstDay) {
+
+        dayNumber = daysInPreviousMonth - firstDay + i + 1;
+
+        cellDate = new Date(year, month - 1, dayNumber);
+
+        outsideMonth = true;
+
+      } else if (i >= firstDay + daysInMonth) {
+
+        dayNumber = i - firstDay - daysInMonth + 1;
+
+        cellDate = new Date(year, month + 1, dayNumber);
+
+        outsideMonth = true;
+
+      } else {
+
+        dayNumber = i - firstDay + 1;
+
+        cellDate = new Date(year, month, dayNumber);
+
+      }
+
+
+      const key = dateKey(cellDate);
+
+      const daySessions = sessions.some(
+        session => session.date === key
+      );
+
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "calendar-day";
+      button.textContent = dayNumber;
+
+
+      if (outsideMonth) {
+        button.classList.add("outside-month");
+      }
+
+      if (key === todayKey) {
+        button.classList.add("today");
+      }
+
+      if (key === selectedKey) {
+        button.classList.add("selected");
+      }
+
+      if (daySessions) {
+        button.classList.add("has-class");
+      }
+
+
+      button.addEventListener("click", function () {
+
+        selectedDate = cellDate;
+
+        displayedMonth = new Date(
+          cellDate.getFullYear(),
+          cellDate.getMonth(),
+          1
+        );
+
+        updateSelectedDate();
+        renderCalendar();
+
+      });
+
+
+      calendarDays.appendChild(button);
+
+    }
+
+  }
+
+
+  /* =========================================
+     UPDATE SELECTED DATE
+  ========================================= */
+
+  function updateSelectedDate() {
+
+    selectedDateLabel.textContent =
+      selectedDate.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      });
+
+    selectedDateHint.textContent =
+      "Add a learning session for this date.";
+
+  }
+
+
+  /* =========================================
+     RENDER UPCOMING SESSIONS
+  ========================================= */
+
+  function renderUpcomingSessions() {
+
+    const sessions = getSessions()
+      .filter(session => {
+
+        const sessionDate = new Date(
+          session.date + "T" + session.time
+        );
+
+        return sessionDate >= new Date();
+
+      })
+      .sort((a, b) => {
+
+        return (a.date + a.time).localeCompare(
+          b.date + b.time
+        );
+
+      });
+
+
+    sessionsCount.textContent = sessions.length;
+
+    upcomingSessions.innerHTML = "";
+
+
+    if (sessions.length === 0) {
+
+      upcomingSessions.innerHTML = `
+        <div class="sessions-empty">
+          <span class="sessions-empty-icon">✧</span>
+          <h3>No upcoming sessions yet</h3>
+          <p>Your scheduled learning sessions will appear here.</p>
+        </div>
+      `;
+
+      return;
+
+    }
+
+
+    sessions.forEach(session => {
+
+      const item = document.createElement("div");
+
+      item.className = "scheduled-class-item";
+
+
+      const info = document.createElement("div");
+
+      info.className = "scheduled-class-info";
+
+
+      const title = document.createElement("strong");
+
+      title.textContent = session.title;
+
+
+      const date = document.createElement("span");
+
+      date.textContent =
+        formatDate(session.date) + " · " + session.time;
+
+
+      info.appendChild(title);
+      info.appendChild(date);
+
+
+      const removeButton = document.createElement("button");
+
+      removeButton.type = "button";
+      removeButton.className = "scheduled-class-delete";
+      removeButton.textContent = "×";
+
+      removeButton.setAttribute(
+        "aria-label",
+        "Delete session"
+      );
+
+
+      removeButton.addEventListener("click", function () {
+
+        const updated = getSessions().filter(
+          s => s.id !== session.id
+        );
+
+        saveSessions(updated);
+
+        renderCalendar();
+        renderUpcomingSessions();
+
+      });
+
+
+      item.appendChild(info);
+      item.appendChild(removeButton);
+
+      upcomingSessions.appendChild(item);
+
+    });
+
+  }
+
+
+  /* =========================================
+     ADD NEW SESSION
+  ========================================= */
+
+  sessionForm.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const title = sessionTitle.value.trim();
+
+    const time = sessionTime.value;
+
+
+    if (!title || !time) {
+      return;
+    }
+
+
+    const sessions = getSessions();
+
+
+    sessions.push({
+      id: Date.now(),
+      title: title,
+      date: dateKey(selectedDate),
+      time: time
+    });
+
+
+    saveSessions(sessions);
+
+
+    sessionTitle.value = "";
+    sessionTime.value = "";
+
+
+    renderCalendar();
+    renderUpcomingSessions();
+
+  });
+
+
+  /* =========================================
+     MONTH NAVIGATION
+  ========================================= */
+
+  document.getElementById("prevMonth")
+    .addEventListener("click", function () {
+
+      displayedMonth.setMonth(
+        displayedMonth.getMonth() - 1
+      );
+
+      renderCalendar();
+
+    });
+
+
+  document.getElementById("nextMonth")
+    .addEventListener("click", function () {
+
+      displayedMonth.setMonth(
+        displayedMonth.getMonth() + 1
+      );
+
+      renderCalendar();
+
+    });
+
+
+  /* =========================================
+     INITIAL RENDER
+  ========================================= */
+
+  updateSelectedDate();
+
+  renderCalendar();
+
+  renderUpcomingSessions();
+
+});
+</script>
+{% endblock %}

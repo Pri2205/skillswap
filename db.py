@@ -199,8 +199,15 @@ def init_db():
     mcols = [row["name"] for row in execute("PRAGMA table_info(materials)")["rows"]]
     if "kind" not in mcols:
         execute("ALTER TABLE materials ADD COLUMN kind TEXT NOT NULL DEFAULT 'lecture'")
+    for col in ("learn_skills", "teach_skills"):
+        if col not in columns:
+            execute(f"ALTER TABLE users ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
     remove_skills()
     seed_skills()
+    try:
+        sync_user_skills()
+    except DBError as exc:
+        print(f"[DB] skills columns sync nahi hue: {exc}")
 
 
 # Shuru ke skills (popularity = trending mein kaun upar dikhe, jab tak users nahi aate)
@@ -224,7 +231,40 @@ SEED_SKILLS = [
 
 
 # Jo skills poori tarah hatani hain unka naam yahan likho (seedhe database se bhi hat jayengi)
-REMOVED_SKILLS = ["Data Structures"]
+REMOVED_SKILLS = []
+
+
+def sync_user_skills(user_id=None):
+    """users table ke learn_skills / teach_skills columns mein skills ke naam likhta hai
+    (comma se alag), taaki database mein user ke naam ke saamne unki skills dikhein."""
+    if user_id:
+        ids = [user_id]
+    else:
+        ids = [r["id"] for r in execute("SELECT id FROM users")["rows"]]
+    for uid in ids:
+        rows = execute(
+            "SELECT us.kind AS kind, s.name AS name FROM user_skills us "
+            "JOIN skills s ON s.id = us.skill_id WHERE us.user_id = ? ORDER BY s.name", [uid])["rows"]
+        learn = ", ".join(r["name"] for r in rows if r["kind"] == "learn")
+        teach = ", ".join(r["name"] for r in rows if r["kind"] == "teach")
+        execute("UPDATE users SET learn_skills = ?, teach_skills = ? WHERE id = ?", [learn, teach, uid])
+
+
+# Jo skills poori tarah hatani hain unka naam yahan likho (seedhe database se bhi hat jayengi)
+REMOVED_SKILLS = []
+
+
+def sync_user_skills(user_id=None):
+    """users table ke learn_skills / teach_skills columns mein skills ke naam likhta hai
+    (comma se alag), taaki database mein user ke naam ke saamne unki skills dikhein."""
+    where = "WHERE id = ?" if user_id else ""
+    args = [user_id] if user_id else []
+    for col, kind in (("learn_skills", "learn"), ("teach_skills", "teach")):
+        execute(
+            f"UPDATE users SET {col} = COALESCE((SELECT group_concat(name, ', ') FROM ("
+            f"SELECT s.name AS name FROM user_skills us JOIN skills s ON s.id = us.skill_id "
+            f"WHERE us.user_id = users.id AND us.kind = '{kind}' ORDER BY s.name)), '') {where}",
+            args)
 
 
 def remove_skills():
